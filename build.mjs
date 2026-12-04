@@ -38,9 +38,9 @@ const csp = [
 
 const logo = {
   react:
-    '<span class="chip"><svg class="logo" viewBox="-11.5 -10.2 23 20.5" aria-hidden="true"><circle r="2.05" fill="#149eca"/><g fill="none" stroke="#149eca" stroke-width="1.2"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(120)"/></g></svg>React</span>',
+    '<span class="chip w"><svg class="logo" viewBox="-11.5 -10.2 23 20.5" aria-hidden="true"><circle r="2.05" fill="#149eca"/><g fill="none" stroke="#149eca" stroke-width="1.2"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(120)"/></g></svg>React</span>',
   figma:
-    '<span class="chip"><svg class="logo" viewBox="0 0 38 57" aria-hidden="true"><path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>Figma</span>',
+    '<span class="chip w"><svg class="logo" viewBox="0 0 38 57" aria-hidden="true"><path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>Figma</span>',
 }
 
 const url = (path) => SITE + path
@@ -83,14 +83,26 @@ function jsonLd(p) {
 
 function render(p) {
   const other = pages[p.switchLang]
-  const note = p.note
-    .replace('%REACT%', logo.react)
-    // the period goes inside the chip, so it never wraps onto a line of its own
-    .replace('%FIGMA%.', logo.figma.replace('Figma</span>', 'Figma.</span>'))
-    .replace('%MAIL%', `<a class="mail" href="mailto:${EMAIL}" data-hint="${p.mailHint}"><span>${EMAIL}</span></a>`)
+  // Each word becomes <span class="w"> here rather than in the browser, so the page
+  // never has to re-lay out its large text after the first paint. Logos and the
+  // email stay whole; "Figma." keeps its period so it never wraps alone.
+  const tokens = {
+    '%REACT%': logo.react,
+    '%FIGMA%.': logo.figma.replace('Figma</span>', 'Figma.</span>'),
+    '%MAIL%': `<a class="mail w" href="mailto:${EMAIL}" data-hint="${p.mailHint}"><span>${EMAIL}</span></a>`,
+  }
+  const words = (text) =>
+    text
+      .trim()
+      .split(/\s+/)
+      .map((t) => tokens[t] ?? `<span class="w">${t}</span>`)
+      .join(' ')
+  const note = words(p.note)
+  const sign = words(p.sign)
   const vars = {
     ...p,
     note,
+    sign,
     url: url(p.path),
     urlFr: url(pages.fr.path),
     urlEn: url(pages.en.path),

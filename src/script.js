@@ -25,27 +25,7 @@
     document.addEventListener('pointerleave', () => cursor.classList.remove('is-on'))
   }
 
-  /* Every word of the note becomes selectable (logos and the email stay whole) */
-  for (const p of document.querySelectorAll('.note p')) {
-    for (const node of [...p.childNodes]) {
-      if (node.nodeType === Node.ELEMENT_NODE) {
-        node.classList.add('w')
-        continue
-      }
-      const frag = document.createDocumentFragment()
-      for (const part of node.textContent.split(/([ \t\n]+)/)) {
-        if (!part) continue
-        if (/^[ \t\n]+$/.test(part)) frag.append(' ')
-        else {
-          const w = document.createElement('span')
-          w.className = 'w'
-          w.textContent = part
-          frag.append(w)
-        }
-      }
-      node.replaceWith(frag)
-    }
-  }
+  /* Words are wrapped in <span class="w"> at build time (build.mjs), so nothing re-lays out the page here */
   const words = [...document.querySelectorAll('.w')]
 
   /* Selection, like in Figma */
@@ -213,4 +193,16 @@
     k.addEventListener('animationend', () => k.remove())
     document.body.appendChild(k)
   }
+
+  /* Vercel Analytics + Speed Insights: loaded once the page is displayed and idle */
+  const loadVercel = () =>
+    ['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js'].forEach((src) => {
+      const sc = document.createElement('script')
+      sc.src = src
+      sc.defer = true
+      document.body.appendChild(sc)
+    })
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200))
+  if (document.readyState === 'complete') idle(loadVercel)
+  else addEventListener('load', () => idle(loadVercel), { once: true })
 })()

@@ -85,16 +85,24 @@ a {
   gap: 8px;
 }
 .dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #1fb35a;
-  box-shadow: 0 0 0 0 rgb(31 179 90 / 0.5);
+}
+/* the pulse animates transform/opacity only, so the GPU handles it without repainting */
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #1fb35a;
   animation: pulse 2s infinite;
 }
 @keyframes pulse {
-  70% { box-shadow: 0 0 0 8px rgb(31 179 90 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(31 179 90 / 0); }
+  0% { transform: scale(1); opacity: 0.45; }
+  70%, 100% { transform: scale(3); opacity: 0; }
 }
 time {
   font-variant-numeric: tabular-nums;
@@ -309,7 +317,7 @@ html.has-cursor .w:hover,
   html.is-tidying .w {
     transition: none;
   }
-  .dot,
+  .dot::after,
   .ciao {
     animation: none;
   }
