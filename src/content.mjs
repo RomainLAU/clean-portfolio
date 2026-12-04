@@ -6,9 +6,9 @@ export const EMAIL = 'dev@romain-laurent.fr'
 
 // Public profiles: they tell Google these accounts are the same person as this site.
 export const PROFILES = [
+  'https://www.linkedin.com/in/romain-laurent-dev',
+  'https://www.malt.fr/profile/romainlaurent2',
   'https://github.com/RomainLAU',
-  'https://x.com/LeRoiAdibou',
-  // 'https://www.linkedin.com/in/…',
 ]
 
 export const pages = {
