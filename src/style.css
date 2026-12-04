@@ -10,6 +10,47 @@
   font-display: swap;
 }
 
+/* Substitute fonts shown while Instrument Serif loads, resized to its width
+   (size-adjust) and line metrics, so the text keeps the same line breaks and
+   nothing jumps when the real font arrives. Values computed from the font
+   files on this page's text; recompute them if the text changes a lot.
+   - "TNR": Times New Roman (Windows, macOS, iOS) and its metric clones (Linux)
+   - "Noto": Noto Serif (Android) */
+@font-face {
+  font-family: 'Instrument Serif TNR';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('LiberationSerif'), local('Tinos');
+  size-adjust: 82.96%;
+  ascent-override: 119.34%;
+  descent-override: 37.37%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Serif TNR';
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('LiberationSerif-Italic'), local('Tinos Italic');
+  font-style: italic;
+  size-adjust: 84.62%;
+  ascent-override: 117%;
+  descent-override: 36.64%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Serif Noto';
+  src: local('Noto Serif'), local('NotoSerif'), local('NotoSerif-Regular');
+  size-adjust: 71%;
+  ascent-override: 139.44%;
+  descent-override: 43.66%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Serif Noto';
+  src: local('Noto Serif Italic'), local('NotoSerif-Italic');
+  font-style: italic;
+  size-adjust: 77.58%;
+  ascent-override: 127.61%;
+  descent-override: 39.96%;
+  line-gap-override: 0%;
+}
+
 :root {
   --bg: #ffffff;
   --ink: #111111;
@@ -112,7 +153,7 @@ time {
 .note {
   align-self: center;
   padding: 0 var(--side);
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: 'Instrument Serif', 'Instrument Serif TNR', 'Instrument Serif Noto', Georgia, serif;
   font-size: clamp(28px, min(5.4vw, 8.4svh), 88px);
   line-height: 1.08;
   letter-spacing: -0.015em;
@@ -200,6 +241,13 @@ html.has-cursor .cursor.is-on {
 }
 
 /* ---- selectable words ---- */
+/* hidden only while the web font loads (class set by the script in <head>) */
+.fonts-pending .note {
+  opacity: 0;
+}
+.note {
+  transition: opacity 0.25s ease-out;
+}
 .note {
   user-select: none;
   -webkit-user-select: none;
@@ -291,7 +339,7 @@ html.has-cursor .w:hover,
   position: fixed;
   z-index: 11;
   pointer-events: none;
-  font: italic 22px/1 'Instrument Serif', Georgia, serif;
+  font: italic 22px/1 'Instrument Serif', 'Instrument Serif TNR', 'Instrument Serif Noto', Georgia, serif;
   color: var(--ciao);
   translate: -50% -50%;
   animation: ciao 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
@@ -314,6 +362,7 @@ html.has-cursor .w:hover,
 }
 @media (prefers-reduced-motion: reduce) {
   .mail > span,
+  .note,
   html.is-tidying .w {
     transition: none;
   }

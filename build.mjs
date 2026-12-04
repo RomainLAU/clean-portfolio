@@ -21,12 +21,15 @@ const minifyCss = (css) =>
 
 const css = minifyCss(read('src/style.css'))
 const js = read('src/script.js').trim()
+// Runs in <head>: keeps the note hidden until Instrument Serif is ready (2s max),
+// so the big text is never laid out twice (no layout shift). Without JS, nothing is hidden.
+const headJs = `(function(d){var c=d.documentElement.classList,f=d.fonts;if(!f||!f.load)return;var done=function(){c.remove('fonts-pending')};c.add('fonts-pending');Promise.all([f.load('1em "Instrument Serif"'),f.load('italic 1em "Instrument Serif"')]).then(done,done);setTimeout(done,2000)})(document)`
 const template = read('src/page.html')
 const sha = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${sha(js)}`,
+  `script-src 'self' ${sha(headJs)} ${sha(js)}`,
   `style-src 'self' ${sha(css)}`,
   "img-src 'self' data:",
   "font-src 'self'",
@@ -110,6 +113,7 @@ function render(p) {
     localeAlt: other.locale,
     switchPath: other.path,
     css,
+    headJs,
     js,
     csp,
     jsonld: jsonLd(p),
