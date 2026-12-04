@@ -17,6 +17,7 @@
   --you: #0d99ff; /* Figma blue */
   --ciao: #ff5c1a;
   --gutter: clamp(18px, 3vw, 40px);
+  --side: var(--gutter); /* left/right margin of the page */
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -62,7 +63,7 @@ a {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: var(--gutter);
+  padding: var(--gutter) var(--side);
 }
 .bar a {
   text-decoration: none;
@@ -102,8 +103,7 @@ time {
 /* ---- the note ---- */
 .note {
   align-self: center;
-  padding: 0 var(--gutter);
-  max-width: 1280px;
+  padding: 0 var(--side);
   font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   font-size: clamp(28px, min(5.4vw, 8.4svh), 88px);
   line-height: 1.08;
@@ -293,6 +293,12 @@ html.has-cursor .w:hover,
   to { opacity: 0; transform: translateY(-50px) scale(1.3) rotate(var(--r)); }
 }
 
+/* large screens: wider side margins, and the text spreads over everything in between */
+@media (min-width: 1200px) {
+  :root {
+    --side: 10vw;
+  }
+}
 @media (max-width: 600px) {
   .bar {
     font-size: 14px;
